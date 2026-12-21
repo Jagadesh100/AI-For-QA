@@ -1,0 +1,219 @@
+{
+  "name": "02_Create_JIRA_Ticket_AI-Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -288,
+        64
+      ],
+      "id": "cab7e369-9d45-4fb7-a36d-ebefea273aab",
+      "name": "When chat message received",
+      "webhookId": "6d9848f6-92d5-4902-8324-baba7ac0ffe2"
+    },
+    {
+      "parameters": {
+        "content": "Trigger",
+        "height": 576,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -400,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "2f765cf2-3f07-44f4-8840-59bafb502264",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Action",
+        "height": 576,
+        "width": 352,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "14893703-0307-4647-bb9e-d8b0ba8279b6",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Create me the draft bug with summary, descrption and Expected Result. use proper bug reporting format"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        16,
+        -64
+      ],
+      "id": "93441eaf-e497-4adc-ae6a-a86b0741453f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "content": "Result",
+        "height": 576,
+        "width": 304,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        336,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "c0c54556-afb2-4e07-ae1d-b1e65fa269a2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        96,
+        288
+      ],
+      "id": "a3974714-8b6c-450e-8d10-c9675f85910a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        176
+      ],
+      "id": "b067319a-541d-4bd6-abe7-cbc7d8ca6891",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10000",
+          "mode": "list",
+          "cachedResultName": "My Scrum Space"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10006",
+          "mode": "list",
+          "cachedResultName": "Bug"
+        },
+        "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}",
+        "additionalFields": {
+          "assignee": {
+            "__rl": true,
+            "value": "712020:7a129682-dfdd-45bf-86d9-b818e7048345",
+            "mode": "list",
+            "cachedResultName": "Jagadesh Thirumal"
+          },
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        208,
+        192
+      ],
+      "id": "7c45f3a7-de3a-46b3-b2c3-874c297a94b2",
+      "name": "Create an issue in Jira Software",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "FqezX77OInEDq3fu",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an issue in Jira Software": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5cf6a76c-90ad-46fa-96f0-6efead187eba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa79c9bbc5dbdc1f778cd55903f17a14299a990d126f77efb644f2b96b128837"
+  },
+  "nodeGroups": [],
+  "id": "P3PuuXf1U3Z3t5Um",
+  "tags": []
+}

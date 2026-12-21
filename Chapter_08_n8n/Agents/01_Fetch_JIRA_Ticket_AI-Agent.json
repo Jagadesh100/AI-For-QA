@@ -1,0 +1,198 @@
+{
+  "name": "01_Fetch_JIRA_Ticket_AI-Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -288,
+        64
+      ],
+      "id": "53c7c412-dcb5-451e-8bf6-663442da868f",
+      "name": "When chat message received",
+      "webhookId": "3144aa0d-6ec6-43ba-94e6-0e6fc12780dc"
+    },
+    {
+      "parameters": {
+        "content": "Trigger",
+        "height": 576,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -400,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "d73776f3-c3d2-44f4-bd0e-9c6cc8dff149",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Action",
+        "height": 576,
+        "width": 352,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "75a3c6e8-4841-457e-b1af-9f0e6bd60a65",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        16,
+        -64
+      ],
+      "id": "5d8b4913-6c8b-43d1-bdc6-4741843f8a59",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "content": "Result",
+        "height": 576,
+        "width": 304,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        336,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "dd4512f1-a78c-4cc1-9c32-d2a74dd96536",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        96,
+        288
+      ],
+      "id": "3fbcf8d7-03c6-436b-ba51-94d7bc4b64b0",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Key', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        208,
+        192
+      ],
+      "id": "b2f57054-cb3c-4b94-aa27-a0d12d2a25b5",
+      "name": "Get an issue in Jira Software",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "FqezX77OInEDq3fu",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        176
+      ],
+      "id": "02c2bf8d-4e23-409d-8268-de20ae2a53a3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an issue in Jira Software": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c978c54e-13c7-4d31-8530-b9e84f0aff40",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa79c9bbc5dbdc1f778cd55903f17a14299a990d126f77efb644f2b96b128837"
+  },
+  "nodeGroups": [],
+  "id": "aHF5j524ji7VNfG5",
+  "tags": []
+}

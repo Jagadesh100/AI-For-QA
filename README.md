@@ -10,6 +10,7 @@ A learning-and-building workspace for applying AI to QA work: reusable prompts a
 | --- | --- |
 | Generate test cases from a Jira story | [Test_Case_Creator](Chapter_07_AI_Agents/Test_Case_Creator/README.md) |
 | Generate a test plan from a Jira ticket | [Test_Plan_Creator_BLAST](Chapter_07_AI_Agents/Test_Plan_Creator_BLAST/README.md) |
+| Run n8n Jira AI Agent workflows | [Chapter_08_n8n](Chapter_08_n8n/Agents) |
 | Reuse the AI skills (test cases, test plans) | [.github/skills](.github/skills) |
 | Reuse prompt templates | [chapter_02_Prompt_Eng](chapter_02_Prompt_Eng) |
 | Run the job-application Kanban board | [chapter_05_JobTracker_AI](chapter_05_JobTracker_AI/README.md) |
@@ -49,16 +50,22 @@ AITester/
 │
 ├── chapter_02_Prompt_Eng/             <- prompt engineering templates (RICE-POT)
 │   ├── RICE_POT_Template.md
-│   └── RICE_POT_test-case-creation.md
+│   ├── RICE_POT_test-case-creation.md
+│   └── RICE_POT_test-plan-creation.md
 │
 ├── chapter_05_JobTracker_AI/          <- React + Vite Kanban job tracker
 │   ├── src/ (App.jsx, components/, db.js, constants.js, index.css, main.jsx)
 │   ├── index.html, vite.config.js
 │   └── package.json, package-lock.json
 │
-└── Chapter_07_AI_Agents/              <- AI agents built with the B.L.A.S.T. method
-    ├── Test_Case_Creator/             <- Jira story key -> test cases (.md/.xlsx)
-    └── Test_Plan_Creator_BLAST/       <- Jira ID -> test plan (.md)
+├── Chapter_07_AI_Agents/              <- AI agents built with the B.L.A.S.T. method
+│   ├── Test_Case_Creator/             <- Jira story key -> test cases (.md/.xlsx)
+│   └── Test_Plan_Creator_BLAST/       <- Jira ID -> test plan (.md)
+│
+└── Chapter_08_n8n/                    <- n8n workflow exports for QA automation
+    └── Agents/                        <- chat-triggered AI agent workflows for Jira
+        ├── 01_Fetch_JIRA_Ticket_AI-Agent.json
+        └── 02_Create_JIRA_Ticket_AI-Agent.json
 ```
 
 ## Folder details
@@ -78,7 +85,8 @@ A rules prompt that limits an AI to the facts you supply (PRD, API docs, logs, s
 
 ### `chapter_02_Prompt_Eng/` - Prompt engineering
 - `RICE_POT_Template.md` - blank Role / Instructions / Context / Expected / Parameters / Output / Task template.
-- `RICE_POT_test-case-creation.md` - the template filled in for test case creation, with an output shape such as `TC_<JIRA-KEY>_001`.
+- `RICE_POT_test-case-creation.md` - a complete prompt for skill-aligned test case generation, with Simple / Full output modes, traceability, tags, execution fields, a summary, and a human-review gate.
+- `RICE_POT_test-plan-creation.md` - the template filled in for test plan creation, based on the `test-plan-generator` skill: gap-analysis checklist, output structure and human review gate.
 
 ### `chapter_05_JobTracker_AI/` - Job Tracker
 A local-first Kanban board (React, Vite, Tailwind CSS, `idb`, `@dnd-kit/core`). No backend; data stays in the browser's IndexedDB. Features: drag-and-drop columns, add/edit/delete, search, light/dark mode, sort, JSON export and import. See its [README](chapter_05_JobTracker_AI/README.md).
@@ -91,6 +99,14 @@ A local-first Kanban board (React, Vite, Tailwind CSS, `idb`, `@dnd-kit/core`). 
 | [Test_Plan_Creator_BLAST](Chapter_07_AI_Agents/Test_Plan_Creator_BLAST) | Jira ID | Test plan in Markdown, labelled DRAFT | 5057 |
 
 Both use Jira Cloud (read-only) to fetch the ticket and Groq with the `openai/gpt-oss-120b` model to write the draft. Each has a Flask web UI (Settings, Generate, saved results) and a CLI (`run.py`).
+
+### `Chapter_08_n8n/` - n8n AI Agent workflows
+Exported n8n workflow JSONs in [Agents/](Chapter_08_n8n/Agents) that pair a chat trigger, LangChain AI Agent, window-buffer memory, OpenAI Chat Model, and Jira Software tool nodes:
+
+| Workflow | Purpose | File |
+| --- | --- | --- |
+| Fetch Jira Ticket AI Agent | Chat-triggered AI agent that fetches a Jira Software issue | [01_Fetch_JIRA_Ticket_AI-Agent.json](Chapter_08_n8n/Agents/01_Fetch_JIRA_Ticket_AI-Agent.json) |
+| Create Jira Ticket AI Agent | Chat-triggered AI agent that creates a Jira Software issue | [02_Create_JIRA_Ticket_AI-Agent.json](Chapter_08_n8n/Agents/02_Create_JIRA_Ticket_AI-Agent.json) |
 
 ## Running the projects
 
@@ -122,6 +138,11 @@ cd chapter_05_JobTracker_AI
 npm install
 npm run dev                                      # http://localhost:5173
 ```
+
+### n8n Workflows (`Chapter_08_n8n`)
+1. Open your n8n instance and import a workflow JSON from [Chapter_08_n8n/Agents](Chapter_08_n8n/Agents).
+2. Configure your OpenAI and Jira Software credentials in n8n.
+3. Activate the workflow and send a prompt via the Chat trigger.
 
 ## B.L.A.S.T. project layout
 
