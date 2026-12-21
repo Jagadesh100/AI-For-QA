@@ -1,0 +1,7 @@
+# SOP 05 - Navigation, app, UI
+- `tools/pipeline.py` order: fetch -> normalise -> prompt -> Groq -> validate (repair once) -> finalise. Writes intermediates to `.tmp/`. Does NOT write to `output/` (human review first).
+- `app.py`: 127.0.0.1 only; Host check; POST needs JSON. Routes: `GET/POST /api/settings`, `POST /api/test/jira`, `POST /api/test/groq`, `POST /api/generate {key}`, `POST /api/render {key, template}` (preview from `.tmp`), `POST /api/save {key, template}` (Markdown), `POST /api/save-excel {key}` (Excel), `GET /api/files/<name>` (download, strict filename regex).
+- UI: tabs Settings | Generate | Plans-free; Generate is the default tab. Generate shows: key box, step list, fetched story card (summary, type, status, priority, description, acceptance criteria, gaps), counts, case cards with Positive/Negative/Edge and priority filters, template toggle (simple default / full), Markdown preview, Save + Download. Banner "DRAFT - needs QA review" always visible.
+- Pressing Enter in the Jira key field triggers the Generate button only when the button is enabled; text composition must not submit.
+- Preview renders the selected template's headings, tables, lists and emphasis as formatted content without interpreting story text as HTML. It reports loading failures and refreshes when the template changes; preview never saves a file.
+- Provide separate Markdown and Excel save/download buttons after review. Excel uses the generated cases, independent of the Markdown template selection.

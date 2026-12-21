@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Case Creator</title>
+<style>
+  :root{--navy:#14213d;--bg:#f4f6fb;--card:#fff;--line:#dfe4ee;--text:#1d2433;--muted:#5d6678;--ok:#157f3d;--okbg:#e4f6ea;--bad:#b3261e;--badbg:#fdeceb;--warn:#8a5a00;--warnbg:#fff4dc;--accent:#2f5fd0}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:var(--navy);color:#fff;padding:18px 28px}
+  header h1{margin:0;font-size:22px} header p{margin:2px 0 0;color:#c5cde0;font-size:13px}
+  nav{display:flex;gap:6px;padding:12px 28px 0;max-width:1040px;margin:0 auto}
+  nav button{border:0;background:transparent;padding:10px 16px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+  nav button.active{color:var(--navy);border-color:var(--accent)}
+  main{max-width:1040px;margin:0 auto;padding:16px 28px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:17px} .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+  input[type=text],input[type=password],input[type=email]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font:inherit}
+  input:focus{outline:2px solid #bcd0ff;border-color:var(--accent)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  button.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 16px;border-radius:7px;font:inherit;font-weight:600;cursor:pointer}
+  button.btn.secondary{background:#fff;color:var(--accent)} button.btn:disabled{opacity:.5;cursor:not-allowed}
+  .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#eceff5;color:var(--muted)}
+  .chip.ok{background:var(--okbg);color:var(--ok)} .chip.bad{background:var(--badbg);color:var(--bad)} .chip.busy{background:var(--warnbg);color:var(--warn)}
+  .chip.pos{background:var(--okbg);color:var(--ok)} .chip.neg{background:var(--badbg);color:var(--bad)} .chip.edge{background:var(--warnbg);color:var(--warn)}
+  .msg{font-size:13px;margin-top:8px;min-height:18px} .msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .section-title{display:flex;justify-content:space-between;align-items:center}
+  ol.steps{list-style:none;padding:0;margin:14px 0 0} ol.steps li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+  ol.steps li:last-child{border:0} .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--ok)} .dot.bad{background:var(--bad)}
+  .draft{background:var(--warnbg);color:var(--warn);padding:8px 12px;border-radius:7px;font-weight:700;margin-bottom:12px}
+  .story dl{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:10px 0} .story dt{color:var(--muted);font-weight:600} .story dd{margin:0}
+  .story pre{white-space:pre-wrap;background:#f7f8fc;border:1px solid var(--line);border-radius:7px;padding:10px;max-height:240px;overflow:auto;font:13px/1.45 ui-monospace,Consolas,monospace}
+  .gap{background:var(--warnbg);color:var(--warn);padding:6px 10px;border-radius:6px;margin:4px 0;font-size:13px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+  .filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  details.case{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fff}
+  details.case summary{cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  details.case .body{padding:4px 14px 14px;border-top:1px solid var(--line)}
+  details.case .id{font-weight:700;color:var(--navy)}
+  table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13.5px} th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top} th{background:#f0f3fa}
+  #md{background:#f7f8fc;border:1px solid var(--line);border-radius:7px;padding:16px;margin-top:12px;max-height:560px;overflow:auto}
+  #md h1{font-size:20px} #md h2{font-size:17px} #md h3{font-size:15px}
+  #md blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid #f0b429;background:var(--warnbg)}
+  #md hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+  .hidden{display:none} h3{font-size:14px;margin:14px 0 4px}
+</style>
+</head>
+<body>
+<header><h1>Test Case Creator</h1><p>Jira story key in, test cases out. Everything is a DRAFT for QA review.</p></header>
+<nav>
+  <button data-tab="settings">Settings</button>
+  <button data-tab="generate" class="active">Generate</button>
+</nav>
+<main>
+<section id="tab-generate">
+  <div class="card">
+    <h2>Generate test cases</h2>
+    <p class="hint" id="gen-hint">Checking connections...</p>
+    <label for="key">Jira story key</label>
+    <input id="key" type="text" placeholder="SCRUM-1" autocomplete="off" style="max-width:260px">
+    <div class="row">
+      <button class="btn" id="generate" disabled>Generate test cases</button>
+      <label style="margin:0;font-weight:400"><input type="checkbox" id="dry"> Dry run (fetch story only, no Groq call)</label>
+      <span id="gen-state" class="chip busy hidden">Working...</span>
+    </div>
+    <div class="msg" id="gen-msg"></div>
+    <ol class="steps" id="steps"></ol>
+  </div>
+
+  <div class="card story hidden" id="story-card">
+    <div class="section-title"><h2>Story from Jira</h2><a id="story-link" target="_blank" rel="noopener noreferrer"></a></div>
+    <dl id="story-meta"></dl>
+    <h3>Description</h3><pre id="story-desc"></pre>
+    <h3>Acceptance criteria</h3><div id="story-ac"></div>
+    <div id="story-gaps"></div>
+  </div>
+
+  <div class="card hidden" id="cases-card">
+    <div class="draft">DRAFT - needs QA review</div>
+    <div class="section-title"><h2>Generated test cases</h2><span id="counts"></span></div>
+    <div class="filters" id="filters"></div>
+    <div id="cases"></div>
+    <div id="qa"></div>
+    <h3>Save</h3>
+    <div class="row" style="margin-top:6px">
+      <label style="margin:0;font-weight:400"><input type="radio" name="tpl" value="simple" checked> Simple template</label>
+      <label style="margin:0;font-weight:400"><input type="radio" name="tpl" value="full"> Full template</label>
+      <button class="btn secondary" id="preview-btn">Preview Markdown</button>
+      <button class="btn" id="save-btn">Save and download .md</button>
+      <button class="btn" id="save-excel-btn">Save and download .xlsx</button>
+    </div>
+    <div class="msg" id="save-msg"></div>
+    <div id="md" class="hidden" role="region" aria-label="Markdown preview" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="tab-settings" class="hidden">
+  <div class="grid">
+    <div class="card">
+      <div class="section-title"><h2>Jira</h2><span id="chip-jira" class="chip">Not tested</span></div>
+      <p class="hint">Jira Cloud site, account email and API token (read-only use).</p>
+      <label for="JIRA_BASE_URL">Base URL</label><input id="JIRA_BASE_URL" type="text" placeholder="https://your-domain.atlassian.net" autocomplete="off">
+      <label for="JIRA_EMAIL">Email</label><input id="JIRA_EMAIL" type="email" autocomplete="off">
+      <label for="JIRA_API_TOKEN">API token</label><input id="JIRA_API_TOKEN" type="password" autocomplete="new-password">
+      <div class="row"><button class="btn secondary" id="test-jira">Test connection</button></div>
+      <div class="msg" id="msg-jira"></div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>Groq (LLM)</h2><span id="chip-groq" class="chip">Not tested</span></div>
+      <p class="hint">API key from console.groq.com. Default model is openai/gpt-oss-120b.</p>
+      <label for="GROQ_API_KEY">Groq API key</label><input id="GROQ_API_KEY" type="password" autocomplete="new-password">
+      <label for="GROQ_MODEL">Model</label><input id="GROQ_MODEL" type="text" autocomplete="off">
+      <div class="row"><button class="btn secondary" id="test-groq">Test connection</button></div>
+      <div class="msg" id="msg-groq"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-top:0"><button class="btn" id="save">Save to .env</button><span class="msg" id="msg-save"></span></div>
+    <p class="hint" style="margin:10px 0 0">Secrets stay on this computer in <code>.env</code> and are never shown again. Leave a secret field blank to keep the stored value.</p>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const state = {jira:false, groq:false, pending:true, key:'', cases:null, filterType:'All', filterPrio:'All'};
+const FIELDS = ['JIRA_BASE_URL','JIRA_EMAIL','JIRA_API_TOKEN','GROQ_API_KEY','GROQ_MODEL'];
+const SECRETS = ['JIRA_API_TOKEN','GROQ_API_KEY'];
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+async function api(path, body){
+  const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)};
+  const r = await fetch(path, opt); let d = {}; try { d = await r.json(); } catch(e) {} return d;
+}
+function setChip(which, cls, text){ const c = $('chip-'+which); c.className = 'chip ' + cls; c.textContent = text; }
+function updateGenerate(){
+  $('generate').disabled = !(state.jira && state.groq);
+  if (state.jira && state.groq) $('gen-hint').textContent = 'Jira and Groq are connected. Enter a story key to begin.';
+  else if (state.pending) $('gen-hint').textContent = 'Checking connections...';
+  else $('gen-hint').textContent = [!state.jira && 'Jira', !state.groq && 'Groq'].filter(Boolean).join(' and ') + ' not connected. Open the Settings tab, save your details and press Test connection.';
+}
+async function loadSettings(){
+  const s = await api('/api/settings');
+  FIELDS.forEach(f => {
+    if (SECRETS.includes(f)) { $(f).value=''; $(f).placeholder = s[f] && s[f].is_set ? s[f].masked + '  (saved)' : 'not set'; }
+    else $(f).value = s[f] || '';
+  });
+  return s;
+}
+async function testOne(which){
+  const btn = $('test-'+which), msg = $('msg-'+which);
+  btn.disabled = true; setChip(which,'busy','Testing...'); msg.textContent=''; msg.className='msg';
+  const v = {}; FIELDS.forEach(f => v[f] = $(f).value.trim());
+  const res = await api('/api/test/'+which, v);
+  btn.disabled = false; state[which] = !!res.ok;
+  setChip(which, res.ok ? 'ok' : 'bad', res.ok ? 'Connected' : 'Failed');
+  msg.textContent = res.message || 'No response'; msg.className = 'msg ' + (res.ok ? 'ok' : 'bad');
+  updateGenerate();
+}
+$('test-jira').onclick = () => testOne('jira');
+$('test-groq').onclick = () => testOne('groq');
+$('save').onclick = async () => {
+  const m = $('msg-save'); m.className='msg'; m.textContent='Saving...';
+  const v = {}; FIELDS.forEach(f => v[f] = $(f).value.trim());
+  const res = await api('/api/settings', v);
+  m.className = 'msg ' + (res.ok ? 'ok' : 'bad'); m.textContent = res.message || 'Save failed';
+  if (res.ok) { await loadSettings(); }
+};
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+  ['settings','generate'].forEach(t => $('tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
+});
+
+function renderStory(s){
+  $('story-card').classList.remove('hidden');
+  const link = $('story-link'); link.textContent = s.key; link.href = /^https:\/\//.test(s.url) ? s.url : '#';
+  $('story-meta').innerHTML = [['Summary', s.summary], ['Type', s.issue_type], ['Status', s.status], ['Priority', s.priority || 'not set']]
+    .map(([k,v]) => '<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('');
+  $('story-desc').textContent = s.description_text || '(empty)';
+  $('story-ac').innerHTML = s.acceptance_criteria.length ? '<ul>'+s.acceptance_criteria.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul>' : '<span class="hint">None found in the story.</span>';
+  $('story-gaps').innerHTML = s.source_gaps.map(g => '<div class="gap">Gap: '+esc(g)+'</div>').join('');
+}
+function caseHtml(c){
+  const cls = {Positive:'pos', Negative:'neg', Edge:'edge'}[c.type];
+  return '<details class="case"><summary><span class="id">'+esc(c.id)+'</span><span class="chip '+cls+'">'+esc(c.type)+'</span><span class="chip">'+esc(c.priority)+'</span><span>'+esc(c.title)+'</span></summary><div class="body">'
+   + '<p><b>Tags:</b> '+c.tags.map(esc).join(' ')+'</p>'
+   + '<p><b>Module:</b> '+esc(c.module)+' &nbsp; <b>Scenario:</b> '+esc(c.scenario)+'</p><p><b>Objective:</b> '+esc(c.objective)+'</p>'
+   + '<h3>Preconditions</h3><ol>'+c.preconditions.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>'
+   + '<h3>Test data</h3><table><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr>'+c.test_data.map(d=>'<tr><td>'+esc(d.parameter)+'</td><td>'+esc(d.value)+'</td><td>'+esc(d.notes)+'</td></tr>').join('')+'</table>'
+   + '<h3>Steps</h3><table><tr><th>#</th><th>Action</th><th>Expected result</th><th>Status</th></tr>'+c.steps.map(s=>'<tr><td>'+s.step+'</td><td>'+esc(s.action)+'</td><td>'+esc(s.expected_result)+'</td><td>'+esc(s.status)+'</td></tr>').join('')+'</table>'
+   + '<p><b>Overall expected result:</b> '+esc(c.overall_expected_result)+'</p>'
+   + '<p class="hint">Technique: '+esc(c.technique)+' &middot; Source in story: '+esc(c.source)+'</p></div></details>';
+}
+function renderCases(){
+  const d = state.cases, s = d.summary;
+  $('counts').innerHTML = '<span class="chip pos">'+s.Positive+' Positive</span> <span class="chip neg">'+s.Negative+' Negative</span> <span class="chip edge">'+s.Edge+' Edge</span> <span class="chip">'+s.Total+' Total</span>';
+  const mk = (label, list, key) => '<span class="hint" style="margin:0">'+label+'</span>' + list.map(v => '<button data-'+key+'="'+esc(v)+'" class="'+(state[key==='t'?'filterType':'filterPrio']===v?'on':'')+'">'+esc(v)+'</button>').join('');
+  $('filters').innerHTML = mk('Type', ['All','Positive','Negative','Edge'], 't') + mk('Priority', ['All','P0','P1','P2','P3'], 'p');
+  $('filters').querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (b.dataset.t !== undefined) state.filterType = b.dataset.t; else state.filterPrio = b.dataset.p;
+    renderCases();
+  });
+  const shown = d.test_cases.filter(c => (state.filterType==='All'||c.type===state.filterType) && (state.filterPrio==='All'||c.priority===state.filterPrio));
+  $('cases').innerHTML = shown.map(caseHtml).join('') || '<p class="hint">No cases match the filters.</p>';
+  let qa = '';
+  if (d.questions.length) qa += '<h3>Open questions for the story owner</h3><table><tr><th>Question</th><th>Why it matters</th></tr>'+d.questions.map(q=>'<tr><td>'+esc(q.question)+'</td><td>'+esc(q.why_it_matters)+'</td></tr>').join('')+'</table>';
+  if (d.assumptions.length) qa += '<h3>Assumptions</h3><table><tr><th>Assumption</th><th>Reason</th></tr>'+d.assumptions.map(a=>'<tr><td>'+esc(a.assumption)+'</td><td>'+esc(a.reason)+'</td></tr>').join('')+'</table>';
+  $('qa').innerHTML = qa;
+}
+const tpl = () => document.querySelector('input[name=tpl]:checked').value;
+let previewRequest = 0;
+
+function appendInline(parent, text){
+  const parts = text.split(/(\*\*[^*\n]+\*\*)/g);
+  parts.forEach(part => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4){
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      parent.appendChild(strong);
+    } else {
+      parent.appendChild(document.createTextNode(part.replace(/\\\|/g, '|')));
+    }
+  });
+}
+
+function tableCells(line){
+  const cells = [];
+  let cell = '';
+  const content = line.trim().slice(1, -1);
+  for (let i = 0; i < content.length; i++){
+    if (content[i] === '\\' && content[i + 1] === '|'){
+      cell += '|'; i++;
+    } else if (content[i] === '|'){
+      cells.push(cell.trim()); cell = '';
+    } else {
+      cell += content[i];
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function renderMarkdown(markdown){
+  const fragment = document.createDocumentFragment();
+  const lines = markdown.split(/\r?\n/);
+  let i = 0;
+  while (i < lines.length){
+    const line = lines[i];
+    if (!line.trim()){ i++; continue; }
+    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
+    if (heading){
+      const el = document.createElement('h' + heading[1].length);
+      appendInline(el, heading[2]); fragment.appendChild(el); i++; continue;
+    }
+    if (/^\|/.test(line) && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1])){
+      const table = document.createElement('table');
+      const header = document.createElement('thead');
+      const row = document.createElement('tr');
+      tableCells(line).forEach(cell => {
+        const th = document.createElement('th'); appendInline(th, cell); row.appendChild(th);
+      });
+      header.appendChild(row); table.appendChild(header); i += 2;
+      const body = document.createElement('tbody');
+      while (i < lines.length && /^\|/.test(lines[i])){
+        const tr = document.createElement('tr');
+        tableCells(lines[i]).forEach(cell => {
+          const td = document.createElement('td'); appendInline(td, cell); tr.appendChild(td);
+        });
+        body.appendChild(tr); i++;
+      }
+      table.appendChild(body); fragment.appendChild(table); continue;
+    }
+    if (/^---\s*$/.test(line)){
+      fragment.appendChild(document.createElement('hr')); i++; continue;
+    }
+    if (/^>\s?/.test(line)){
+      const quote = document.createElement('blockquote');
+      appendInline(quote, line.replace(/^>\s?/, '')); fragment.appendChild(quote); i++; continue;
+    }
+    const listMatch = /^(\d+\.\s+|-\s+)/.exec(line);
+    if (listMatch){
+      const ordered = /^\d/.test(listMatch[1]);
+      const pattern = ordered ? /^\d+\.\s+/ : /^-\s+/;
+      const list = document.createElement(ordered ? 'ol' : 'ul');
+      while (i < lines.length && pattern.test(lines[i])){
+        const item = document.createElement('li');
+        appendInline(item, lines[i].replace(pattern, '')); list.appendChild(item); i++;
+      }
+      fragment.appendChild(list); continue;
+    }
+    const paragraph = document.createElement('p');
+    appendInline(paragraph, line); fragment.appendChild(paragraph); i++;
+  }
+  return fragment;
+}
+
+async function showPreview(scroll){
+  const preview = $('md');
+  const requestId = ++previewRequest;
+  const key = state.key, template = tpl();
+  preview.classList.remove('hidden');
+  preview.textContent = 'Loading preview...';
+  if (scroll) preview.scrollIntoView({behavior: 'smooth', block: 'start'});
+  try {
+    const response = await fetch('/api/render', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({key, template})
+    });
+    const result = await response.json();
+    if (requestId !== previewRequest) return;
+    if (!response.ok || !result.ok) throw new Error(result.message || 'Preview failed.');
+    if (typeof result.markdown !== 'string') throw new Error('Preview response did not contain Markdown.');
+    preview.replaceChildren(renderMarkdown(result.markdown));
+  } catch (error) {
+    if (requestId === previewRequest)
+      preview.textContent = 'Could not load preview: ' + (error.message || 'Network error.');
+  }
+}
+
+$('key').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing){
+    event.preventDefault();
+    $('generate').click();
+  }
+});
+
+$('generate').onclick = async () => {
+  const key = $('key').value.trim().toUpperCase();
+  ['gen-msg'].forEach(i => { $(i).textContent=''; $(i).className='msg'; });
+  previewRequest++;
+  $('steps').innerHTML=''; $('story-card').classList.add('hidden'); $('cases-card').classList.add('hidden'); $('md').classList.add('hidden'); $('save-msg').textContent='';
+  $('gen-state').classList.remove('hidden'); $('generate').disabled = true;
+  const res = await api('/api/generate', {key, dry_run: $('dry').checked});
+  $('gen-state').classList.add('hidden'); updateGenerate();
+  $('steps').innerHTML = (res.steps||[]).map(s => '<li><span class="dot '+(s.ok?'':'bad')+'"></span><b>'+esc(s.name)+'</b> - '+esc(s.message)+'</li>').join('');
+  if (res.story) renderStory(res.story);
+  if (!res.ok){ $('gen-msg').className='msg bad'; $('gen-msg').textContent = res.error || 'Generation failed.'; return; }
+  if (res.cases){
+    state.key = res.key; state.cases = res.cases; state.filterType = 'All'; state.filterPrio = 'All';
+    renderCases(); $('cases-card').classList.remove('hidden');
+    $('gen-msg').className='msg ok';
+    $('gen-msg').textContent = 'Generated ' + res.cases.summary.Total + ' test cases. Review them, then save.' + (res.warnings.length ? ' Warnings: ' + res.warnings.join(' ') : '');
+  } else { $('gen-msg').className='msg ok'; $('gen-msg').textContent = 'Dry run finished. Nothing was sent to Groq.'; }
+};
+$('preview-btn').onclick = () => showPreview(true);
+document.querySelectorAll('input[name=tpl]').forEach(input => input.onchange = () => {
+  if (!$('md').classList.contains('hidden')) showPreview(false);
+});
+$('save-btn').onclick = async () => {
+  const m = $('save-msg'); m.className='msg'; m.textContent='Saving...';
+  const res = await api('/api/save', {key: state.key, template: tpl()});
+  if (!res.ok){ m.className='msg bad'; m.textContent = res.message || 'Save failed'; return; }
+  m.className='msg ok'; m.textContent = res.message;
+  const a = document.createElement('a'); a.href = '/api/files/' + encodeURIComponent(res.file); a.download = res.file; a.click();
+};
+$('save-excel-btn').onclick = async () => {
+  const m = $('save-msg'); m.className='msg'; m.textContent='Saving Excel...';
+  try {
+    const res = await api('/api/save-excel', {key: state.key});
+    if (!res.ok) throw new Error(res.message || 'Excel save failed');
+    m.className='msg ok'; m.textContent = res.message;
+    const a = document.createElement('a'); a.href = '/api/files/' + encodeURIComponent(res.file); a.download = res.file; a.click();
+  } catch (error) {
+    m.className='msg bad'; m.textContent = error.message || 'Excel save failed';
+  }
+};
+
+(async () => {
+  const s = await loadSettings();
+  const jobs = [];
+  if (s.JIRA_BASE_URL && s.JIRA_EMAIL && s.JIRA_API_TOKEN.is_set) jobs.push(testOne('jira'));
+  if (s.GROQ_API_KEY.is_set) jobs.push(testOne('groq'));
+  await Promise.all(jobs);
+  state.pending = false; updateGenerate();
+})();
+</script>
+</body>
+</html>

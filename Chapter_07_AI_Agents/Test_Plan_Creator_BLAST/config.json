@@ -1,0 +1,12 @@
+{
+  "acceptance_criteria_field": "description",
+  "jira_fields": [
+    "summary", "description", "issuetype", "priority", "status", "labels",
+    "components", "fixVersions", "issuelinks", "subtasks", "parent",
+    "comment", "attachment"
+  ],
+  "output_dir": "output",
+  "tmp_dir": ".tmp",
+  "max_comments": 30,
+  "llm": { "provider": "groq", "temperature": 0, "max_tokens": 8192 }
+}

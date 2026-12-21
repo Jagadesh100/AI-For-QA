@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Plan Creator</title>
+<style>
+  :root{--navy:#14213d;--bg:#f4f6fb;--card:#fff;--line:#dfe4ee;--text:#1d2433;--muted:#5d6678;--ok:#157f3d;--okbg:#e4f6ea;--bad:#b3261e;--badbg:#fdeceb;--warn:#8a5a00;--warnbg:#fff4dc;--accent:#2f5fd0}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:var(--navy);color:#fff;padding:18px 28px}
+  header h1{margin:0;font-size:22px} header p{margin:2px 0 0;color:#c5cde0;font-size:13px}
+  nav{display:flex;gap:6px;padding:12px 28px 0;max-width:980px;margin:0 auto}
+  nav button{border:0;background:transparent;padding:10px 16px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+  nav button.active{color:var(--navy);border-color:var(--accent)}
+  main{max-width:980px;margin:0 auto;padding:16px 28px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:17px} .card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+  input[type=text],input[type=password],input[type=email]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font:inherit}
+  input:focus{outline:2px solid #bcd0ff;border-color:var(--accent)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  button.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 16px;border-radius:7px;font:inherit;font-weight:600;cursor:pointer}
+  button.btn.secondary{background:#fff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:not-allowed}
+  .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#eceff5;color:var(--muted)}
+  .chip.ok{background:var(--okbg);color:var(--ok)} .chip.bad{background:var(--badbg);color:var(--bad)} .chip.busy{background:var(--warnbg);color:var(--warn)}
+  .msg{font-size:13px;margin-top:8px;min-height:18px} .msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .section-title{display:flex;justify-content:space-between;align-items:center}
+  ol.steps{list-style:none;padding:0;margin:14px 0 0} ol.steps li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+  ol.steps li:last-child{border:0} .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--ok)} .dot.bad{background:var(--bad)}
+  .draft{background:var(--warnbg);color:var(--warn);padding:8px 12px;border-radius:7px;font-weight:700;margin-bottom:12px}
+  #preview{border-top:1px solid var(--line);margin-top:16px;padding-top:6px;overflow-x:auto}
+  #preview h1{font-size:22px} #preview h2{font-size:17px;margin-top:22px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  #preview table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13.5px} #preview th,#preview td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top} #preview th{background:#f0f3fa}
+  #preview blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid #f0b429;background:var(--warnbg)}
+  #preview code{background:#eef1f7;padding:1px 5px;border-radius:4px}
+  ul.plans{list-style:none;padding:0;margin:0} ul.plans li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+  ul.plans a{color:var(--accent);font-weight:600;cursor:pointer}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>Test Plan Creator</h1><p>Jira ID in, review-ready test plan out. Plans are always DRAFT and need human review.</p></header>
+<nav>
+  <button data-tab="settings">Settings</button>
+  <button data-tab="generate" class="active">Generate</button>
+  <button data-tab="plans">Plans</button>
+</nav>
+<main>
+<section id="tab-settings" class="hidden">
+  <div class="grid">
+    <div class="card">
+      <div class="section-title"><h2>Jira</h2><span id="chip-jira" class="chip">Not tested</span></div>
+      <p class="hint">Jira Cloud site, account email and API token (read-only use).</p>
+      <label for="JIRA_BASE_URL">Base URL</label><input id="JIRA_BASE_URL" type="text" placeholder="https://your-domain.atlassian.net" autocomplete="off">
+      <label for="JIRA_EMAIL">Email</label><input id="JIRA_EMAIL" type="email" autocomplete="off">
+      <label for="JIRA_API_TOKEN">API token</label><input id="JIRA_API_TOKEN" type="password" autocomplete="new-password">
+      <div class="row"><button class="btn secondary" id="test-jira">Test connection</button></div>
+      <div class="msg" id="msg-jira"></div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>Groq (LLM)</h2><span id="chip-groq" class="chip">Not tested</span></div>
+      <p class="hint">API key from console.groq.com. Default model is openai/gpt-oss-120b.</p>
+      <label for="GROQ_API_KEY">Groq API key</label><input id="GROQ_API_KEY" type="password" autocomplete="new-password">
+      <label for="GROQ_MODEL">Model</label><input id="GROQ_MODEL" type="text" autocomplete="off">
+      <div class="row"><button class="btn secondary" id="test-groq">Test connection</button></div>
+      <div class="msg" id="msg-groq"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-top:0"><button class="btn" id="save">Save to .env</button><span class="msg" id="msg-save"></span></div>
+    <p class="hint" style="margin:10px 0 0">Saved secrets stay on this computer in <code>.env</code> and are never shown again. Leave a secret field blank to keep the stored value.</p>
+  </div>
+</section>
+
+<section id="tab-generate">
+  <div class="card">
+    <h2>Generate a test plan</h2>
+    <p class="hint" id="gen-hint">Checking connections...</p>
+    <label for="key">Jira ID</label><input id="key" type="text" placeholder="SCRUM-1" autocomplete="off" style="max-width:260px">
+    <div class="row">
+      <button class="btn" id="generate" disabled>Generate plan</button>
+      <label style="margin:0;font-weight:400"><input type="checkbox" id="dry"> Dry run (no Groq call)</label>
+      <span id="gen-state" class="chip hidden busy">Working...</span>
+    </div>
+    <div class="msg" id="gen-msg"></div>
+    <ol class="steps" id="steps"></ol>
+    <div id="result" class="hidden">
+      <div class="row"><button class="btn secondary" id="download">Download .md</button></div>
+      <div id="preview"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-plans" class="hidden">
+  <div class="card"><h2>Saved plans</h2><p class="hint">Files in the output folder.</p><ul class="plans" id="plans"></ul><div id="plan-view"></div></div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const state = {jira:false, groq:false, markdown:'', key:''};
+const FIELDS = ['JIRA_BASE_URL','JIRA_EMAIL','JIRA_API_TOKEN','GROQ_API_KEY','GROQ_MODEL'];
+const SECRETS = ['JIRA_API_TOKEN','GROQ_API_KEY'];
+
+async function api(path, body){
+  const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  let data = {}; try { data = await r.json(); } catch(e) {}
+  return data;
+}
+function formValues(){ const v = {}; FIELDS.forEach(f => v[f] = $(f).value.trim()); return v; }
+function setChip(which, cls, text){ const c = $('chip-'+which); c.className = 'chip ' + cls; c.textContent = text; }
+function updateGenerate(){
+  $('generate').disabled = !(state.jira && state.groq);
+  if (state.jira && state.groq) $('gen-hint').textContent = 'Jira and Groq are connected. Enter a Jira ID to begin.';
+  else if (state.pending) $('gen-hint').textContent = 'Checking connections...';
+  else {
+    const bad = [!state.jira && 'Jira', !state.groq && 'Groq'].filter(Boolean).join(' and ');
+    $('gen-hint').textContent = bad + ' not connected. Open the Settings tab, save your details and press Test connection.';
+  }
+}
+
+async function loadSettings(){
+  const s = await api('/api/settings');
+  FIELDS.forEach(f => {
+    if (SECRETS.includes(f)) { $(f).value = ''; $(f).placeholder = s[f] && s[f].is_set ? s[f].masked + '  (saved)' : 'not set'; }
+    else $(f).value = s[f] || '';
+  });
+  return s;
+}
+async function testOne(which){
+  const btn = $('test-'+which), msg = $('msg-'+which);
+  btn.disabled = true; setChip(which,'busy','Testing...'); msg.textContent=''; msg.className='msg';
+  const res = await api('/api/test/'+which, formValues());
+  btn.disabled = false;
+  state[which] = !!res.ok;
+  setChip(which, res.ok ? 'ok' : 'bad', res.ok ? 'Connected' : 'Failed');
+  msg.textContent = res.message || 'No response'; msg.className = 'msg ' + (res.ok ? 'ok' : 'bad');
+  updateGenerate();
+}
+$('test-jira').onclick = () => testOne('jira');
+$('test-groq').onclick = () => testOne('groq');
+$('save').onclick = async () => {
+  const m = $('msg-save'); m.className='msg'; m.textContent='Saving...';
+  const res = await api('/api/settings', formValues());
+  m.className = 'msg ' + (res.ok ? 'ok' : 'bad'); m.textContent = res.message || 'Save failed';
+  if (res.ok) { await loadSettings(); }
+};
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+  ['settings','generate','plans'].forEach(t => $('tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
+  if (b.dataset.tab === 'plans') loadPlans();
+});
+
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function inline(t){
+  t = esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/_([^_]+)_/g,'<i>$1</i>');
+  return t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+function renderMd(md){
+  const lines = md.split('\n'); let out = [], i = 0;
+  while (i < lines.length){
+    const l = lines[i];
+    if (/^# /.test(l)) out.push('<h1>'+inline(l.slice(2))+'</h1>');
+    else if (/^## /.test(l)) out.push('<h2>'+inline(l.slice(3))+'</h2>');
+    else if (/^> /.test(l)) out.push('<blockquote>'+inline(l.slice(2))+'</blockquote>');
+    else if (/^\|/.test(l)){
+      const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]); i--;
+      const cells = r => r.replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g,'|'));
+      const head = cells(rows[0]), body = rows.slice(2).map(cells);
+      out.push('<table><thead><tr>'+head.map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>'+
+        body.map(r=>'<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');
+    }
+    else if (/^- /.test(l)){
+      const items = []; while (i < lines.length && /^- /.test(lines[i])) items.push(lines[i++].slice(2)); i--;
+      out.push('<ul>'+items.map(x=>'<li>'+inline(x)+'</li>').join('')+'</ul>');
+    }
+    else if (l.trim()) out.push('<p>'+inline(l)+'</p>');
+    i++;
+  }
+  return out.join('\n');
+}
+
+$('key').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    $('generate').click();
+  }
+});
+
+$('generate').onclick = async () => {
+  const key = $('key').value.trim().toUpperCase();
+  $('gen-msg').textContent=''; $('gen-msg').className='msg'; $('steps').innerHTML=''; $('result').classList.add('hidden');
+  $('gen-state').classList.remove('hidden'); $('generate').disabled = true;
+  const res = await api('/api/generate', {key, dry_run: $('dry').checked});
+  $('gen-state').classList.add('hidden'); updateGenerate();
+  $('steps').innerHTML = (res.steps||[]).map(s => '<li><span class="dot '+(s.ok?'':'bad')+'"></span><b>'+esc(s.name)+'</b> - '+esc(s.message)+'</li>').join('');
+  if (!res.ok){ $('gen-msg').className='msg bad'; $('gen-msg').textContent = res.error || 'Generation failed.'; return; }
+  if (res.markdown){
+    state.markdown = res.markdown; state.key = res.key;
+    $('preview').innerHTML = '<div class="draft">DRAFT - needs human review</div>' + renderMd(res.markdown);
+    $('result').classList.remove('hidden');
+    $('gen-msg').className='msg ok'; $('gen-msg').textContent = 'Saved to output/' + res.key + '-test-plan.md';
+  } else { $('gen-msg').className='msg ok'; $('gen-msg').textContent = 'Dry run finished. Nothing was sent to Groq.'; }
+};
+$('download').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([state.markdown], {type:'text/markdown'}));
+  a.download = state.key + '-test-plan.md'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+async function loadPlans(){
+  const plans = await api('/api/plans'); const ul = $('plans'); ul.innerHTML = '';
+  $('plan-view').innerHTML = '';
+  if (!plans.length){ ul.innerHTML = '<li>No plans yet.</li>'; return; }
+  plans.forEach(p => {
+    const li = document.createElement('li');
+    li.innerHTML = '<a>'+esc(p.file)+'</a><span class="hint">'+new Date(p.modified*1000).toLocaleString()+'</span>';
+    li.querySelector('a').onclick = async () => {
+      const r = await api('/api/plans/'+encodeURIComponent(p.key));
+      $('plan-view').innerHTML = '<div id="preview"><div class="draft">DRAFT - needs human review</div>'+renderMd(r.markdown||'')+'</div>';
+    };
+    ul.appendChild(li);
+  });
+}
+
+(async () => {
+  const s = await loadSettings();
+  state.pending = true;
+  const jobs = [];
+  if (s.JIRA_BASE_URL && s.JIRA_EMAIL && s.JIRA_API_TOKEN.is_set) jobs.push(testOne('jira'));
+  if (s.GROQ_API_KEY.is_set) jobs.push(testOne('groq'));
+  await Promise.all(jobs);
+  state.pending = false;
+  updateGenerate();
+})();
+</script>
+</body>
+</html>

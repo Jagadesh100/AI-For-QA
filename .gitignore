@@ -1,0 +1,61 @@
+# ---------- Secrets and environment (never commit) ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+secrets.json
+credentials.json
+
+# ---------- Personal documents (resumes, job data, author profile) ----------
+chapter_03_JobKit_AI/
+.github/skills/resume-tailor/
+Brand Voice/
+*.docx
+*.pdf
+Brand Voice
+
+# ---------- Generated output and scratch files ----------
+# Generated test cases/plans, resumes and exports contain ticket or personal data
+output/
+.tmp/
+tmp/
+*.log
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# ---------- Node / frontend (chapter_05_JobTracker_AI) ----------
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- Editors and OS ----------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# ---------- Playwright artifacts ----------
+test-results/
+playwright-report/

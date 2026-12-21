@@ -1,0 +1,7 @@
+ROLE: [Expertise]
+Instructions: [Purpose]
+Context: [Background Info]
+Expected: [Success Criteria]
+Parameters: [Constraints]
+Output: [Format]
+Task: [Specific Instruction]

@@ -1,0 +1,28 @@
+{
+  "key": "DEMO-7",
+  "fields": {
+    "summary": "Login with email and password",
+    "issuetype": {"name": "Story"},
+    "status": {"name": "To Do"},
+    "priority": {"name": "High"},
+    "labels": ["auth"],
+    "components": [{"name": "Web"}],
+    "subtasks": [],
+    "issuelinks": [{"type": {"name": "Blocks", "inward": "is blocked by", "outward": "blocks"},
+      "outwardIssue": {"key": "DEMO-9", "fields": {"summary": "Dashboard landing page"}}}],
+    "comment": {"comments": [{"author": {"displayName": "Asha Private"}, "created": "2026-12-01T10:00:00.000+0000",
+      "body": {"type": "doc", "version": 1, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Lockout after 5 failed attempts?"}]}]}}]},
+    "attachment": [{"filename": "mockup.png"}],
+    "reporter": {"displayName": "Reporter Private"},
+    "assignee": {"displayName": "Assignee Private"},
+    "description": {"type": "doc", "version": 1, "content": [
+      {"type": "heading", "attrs": {"level": 2}, "content": [{"type": "text", "text": "Overview"}]},
+      {"type": "paragraph", "content": [{"type": "text", "text": "Users sign in at "}, {"type": "inlineCard", "attrs": {"url": "https://app.example.com"}}]},
+      {"type": "heading", "attrs": {"level": 2}, "content": [{"type": "text", "text": "Acceptance Criteria"}]},
+      {"type": "bulletList", "content": [
+        {"type": "listItem", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Valid credentials open the dashboard"}]}]},
+        {"type": "listItem", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Invalid password shows an error"}]}]}]},
+      {"type": "heading", "attrs": {"level": 2}, "content": [{"type": "text", "text": "Notes"}]},
+      {"type": "paragraph", "content": [{"type": "text", "text": "Out of scope: SSO"}]}]}
+  }
+}
