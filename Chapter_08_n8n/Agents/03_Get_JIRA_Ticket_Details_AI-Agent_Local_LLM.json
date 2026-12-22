@@ -1,0 +1,186 @@
+{
+  "name": "03_Get_JIRA_Ticket_Details_AI-Agent_Local_LLM",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -224,
+        16
+      ],
+      "id": "64096f8f-115d-438a-b52f-bd5802e147a6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "=qwen3.5:4b",
+        "options": {
+          "numCtx": 64000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        208
+      ],
+      "id": "47876443-57e6-4588-951a-4dd07ecf1b6e",
+      "name": "Ollama Local Chat Model",
+      "notesInFlow": false,
+      "credentials": {
+        "ollamaApi": {
+          "id": "BR6AF3PfurEKKqta",
+          "name": "Ollama Local account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        224
+      ],
+      "id": "dc30403b-fb15-448b-8810-e790ee5ce4d2",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "aFeSQ95FfKrl8PFL",
+          "name": "Groq account 2"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -512,
+        16
+      ],
+      "id": "f042ce2a-233e-40d5-8431-08b228800b80",
+      "name": "When chat message received",
+      "webhookId": "c1bca633-e01c-42ca-9d30-23e0cec4d937"
+    },
+    {
+      "parameters": {
+        "content": "## JIRA Fetch Agent"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -784,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "823cc814-5730-433a-b039-57a7550acf6b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Key', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        224
+      ],
+      "id": "33e10480-a917-4c2f-8041-a44d431ea1ac",
+      "name": "Get an issue in Jira Software",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "hW9xLGVYZrAQzTJN",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -160,
+        256
+      ],
+      "id": "21fcb2f9-db63-4591-827e-d2e65aa67041",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ollama Local Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an issue in Jira Software": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "86969b07-8b22-48c2-8417-20943391956d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7a9b8bf06b264c60a3277661724dff362e6b8230031ba3d22faa2e10f7473c76"
+  },
+  "nodeGroups": [],
+  "id": "3SlzgGNjupvHWsen",
+  "tags": []
+}

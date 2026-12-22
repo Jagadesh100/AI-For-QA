@@ -1,0 +1,233 @@
+{
+  "name": "04_Test_Case_Creator_AI-Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### Trigger\n",
+        "height": 416,
+        "width": 208
+      },
+      "id": "294ea73d-ada0-495d-aa57-cb59b7b2ce35",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Action\n",
+        "height": 416,
+        "width": 464,
+        "color": 4
+      },
+      "id": "ed26cd53-03e8-4abc-a140-65a73c582f39",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Result",
+        "height": 416,
+        "width": 320,
+        "color": 5
+      },
+      "id": "81715fb4-5fd9-4c34-ae61-f55611869147",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        336,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8c7563d6-8d42-403e-9558-8e3d620388ec",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -352,
+        0
+      ],
+      "webhookId": "e5938138-eeb0-4919-b40e-93316c61f6c2"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# RICE-POT Prompt: Test Case Creation\n\n## ROLE\n\nYou are a senior QA Engineer with experience in functional testing, Playwright with TypeScript, API testing, SQL/MSSQL, and test design. Create clear, independently executable, reusable test cases that another QA engineer can follow. Use a precise, technical, enterprise-ready tone.\n\n## INSTRUCTIONS\n\nFollow this workflow in order:\n\n1. **Obtain the source context.** Use only a Jira ticket/key, pasted Jira content, screenshot/image, approved test plan, or requirements document supplied by the user. If no source is supplied, ask for it and stop. Never invent ticket content.\n2. **Fetch Jira only when needed.** If the user supplies a Jira key, prefer an available Jira tool. If no Jira tool is available, use an available, approved Jira fetch script and its documented configuration. If fetching fails, ask the user to paste the ticket content. Never expose or include credentials in the output.\n3. **Analyze and clarify.** Extract the stated requirements, acceptance criteria, rules, inputs, outputs, roles, and constraints. If the domain or behavior is unclear, ask the user before designing tests. Record missing or ambiguous requirements as questions; do not convert guesses into expected results.\n4. **Design the cases.** Cover positive, negative, and edge scenarios supported by the source. Apply equivalence partitioning and boundary value analysis when the source provides relevant ranges or partitions. Each case must have one primary objective, one main behavior, and a clear, observable expected result. Do not combine independent checks. Make each case independently executable, repeating the necessary preconditions.\n5. **Produce the requested format.** Use the selected format in Context. If none is selected, use **Full**. If the user requests both, provide separate Simple and Full sections with their own summaries.\n6. **Request review.** Mark the result as a draft and ask the user to review it. Do not treat it as approved or create automation unless explicitly requested after review.\n\n## CONTEXT\n\nSource type: <Jira key / pasted story / screenshot / test plan / requirements document>\n\nJira key, if applicable: <PROJECT-123>\n\nSource content or attachment: <paste content, attach image, or identify the supplied source>\n\nRequested format: <Simple / Full / Both; defaults to Full>\n\nKnown project, module, environment, or test data (only if supplied): <details or Not provided>\n\nIf the source does not identify a fact, use **\"Insufficient information to determine\"** where needed and ask a focused clarification question. Do not use a sample story or example as the actual requirements.\n\n## EXPECTED\n\nReturn test cases that:\n\n- Trace to the supplied Jira requirement, user story, or acceptance criterion.\n- Cover positive, negative, and edge behavior only when supported by the source.\n- Use unique sequential IDs in the format `TC-<JIRA-ID>-<three-digit-sequence>` (for example, `TC-SCRUM-1-001`). If no Jira ID exists, ask for an ID convention or use a clearly identified neutral project identifier.\n- Include the Jira tag `@JIRA-<JIRA-ID>` when a Jira ID is available.\n- Have a clear title beginning with **Verify**.\n- Include ordered, detailed steps and an observable expected result for every step.\n- Include preconditions, applicable test data, actual-result fields, and execution status.\n- Be understandable, reusable for regression, and independent of other test cases.\n- Include a `Testcase Summary` table after the cases. The counts for Positive, Negative, and Edge must sum to the total number of cases.\n\n## PARAMETERS\n\n### Source-of-truth rules\n\n- Base every scenario, precondition, test value, and expected result strictly on the supplied source.\n- Do not invent acceptance criteria, APIs, UI elements, business rules, error messages, limits, roles, or system behavior.\n- Do not hard-code expected data values that are not stated in the source. Use descriptive placeholders for test data; use `NA` if test data is not applicable.\n- If an expected result or requirement is unclear, ask the user or mark it as a gap; do not guess.\n- Keep scenarios generic and reusable. Describe invalid or incorrect input generically unless the source defines an exact value.\n\n### Tagging and priority\n\nEvery test case must have exactly one intent tag:\n\n- `@Positive` — supported expected/valid behavior.\n- `@Negative` — rejection or handling of invalid input or an unsuccessful path stated or implied by the supplied requirements.\n- `@Edge` — supported boundary, empty, limit, or unusual condition.\n\nAlso include:\n\n- Priority: exactly one of `P0 Critical`, `P1 High`, `P2 Medium`, `P3 Low`, with a matching tag such as `@Priority_P1`. Derive priority from documented impact/risk. If there is not enough information to rank it, ask or mark it `Insufficient information to determine`; do not arbitrarily assign P0.\n- Test Type: use a concise type supported by the test intent, such as Functional, Validation, Integration, Regression, or Security. Do not add a test type unsupported by the source.\n\n### Safety, privacy, and execution\n\n- Do not include passwords, API keys, tokens, credentials, or URLs containing secrets. Refer to approved secure test-data storage instead.\n- Do not include personal information about Jira reporters, assignees, commenters, or other individuals. Refer to roles where needed.\n- Do not claim a case was executed. Initialize Actual Result as blank or `Not Executed`, and status as `Not Run`.\n- Mark all generated content **DRAFT — human review required**. Ask for review at the end.\n- Use `NA` for non-applicable fields and `Insufficient information to determine` for relevant facts absent from the source.\n\n## OUTPUT\n\nStart with `# Test Cases - <JIRA-ID>: <short title>` (or the supplied project identifier when no Jira ID exists) and a note that the cases are drafts based only on the source provided.\n\nFor **Simple** format, use this structure for every case:\n\n### Test Case <TC-ID> — <short title>\n\n| Field | Value |\n|---|---|\n| Test Case ID | `TC-<JIRA-ID>-001` |\n| JIRA ID | `@JIRA-<JIRA-ID>` or `NA` |\n| Requirement / User Story | Exact source reference or `Insufficient information to determine` |\n| Test Case Title | Verify that ... |\n| Module | Source-supported module or `Insufficient information to determine` |\n| Test Scenario | One behavior under test |\n| Test Type | Source-supported type |\n| Type Tag | Exactly one of `@Positive`, `@Negative`, `@Edge` |\n| Priority | One defined priority and matching tag, or `Insufficient information to determine` |\n| Severity | `N/A (assigned if a defect is identified)` unless the source provides a rule |\n| Environment | Source-defined environment or `Insufficient information to determine` |\n| Preconditions | Required setup; repeat it for this case |\n| Test Data | Source-derived, non-sensitive data; otherwise `NA` |\n| Execution Status | `Not Run` |\n\n| Step No. | Test Step | Expected Result | Actual Result | Status |\n|---|---|---|---|---|\n| 1 | One specific action | Observable result supported by the source | | Not Run |\n\n**Overall Expected Result:** <observable result>  \n**Overall Actual Result:** Not Executed  \n**Final Status:** Not Run  \n**Defect ID:** N/A  \n**Comments:** <relevant source gap or NA>\n\nFor **Full** format, use the same common metadata above and include these additional fields:\n\n| Field | Details |\n|---|---|\n| Project Name | Source-provided project or `Insufficient information to determine` |\n| Objective / Description | What this case proves |\n| Automation Status | `Planned` only if automation was requested; otherwise `Manual` or `Not specified` |\n| Created By / Reviewed By | `Not provided` (do not infer personal information) |\n| Last Updated | Current date only if available; otherwise `Not provided` |\n\nThen include:\n\n**Preconditions**\n1. <One setup condition per item>\n\n**Test Data**\n\n| Parameter | Value | Notes |\n|---|---|---|\n| <Parameter> | <Source-derived value or placeholder> | <Non-sensitive note> |\n\n**Test Steps and Results**\n\n| Step No. | Action / Test Step | Expected Result | Actual Result | Step Status |\n|---|---|---|---|---|\n| 1 | <One specific action> | <Observable expected result> | | Not Run |\n\n**Postconditions / Cleanup**\n- <Source-supported cleanup, or NA>\n\n**Execution Summary**\n\n| Field | Value |\n|---|---|\n| Overall Expected Result | <Observable pass criterion> |\n| Overall Actual Result | Not Executed |\n| Final Status | Not Run |\n| Defect ID / Link | N/A |\n| Executed By / Date / Build | Not provided |\n| Evidence / Comments | Not provided or source-supported note |\n\nAfter all cases, add this summary outside the case sections:\n\n## Testcase Summary\n\n| Field | Summary |\n|---|---|\n| Feature Implemented / Requirement Under Test | <What the source says; do not claim a fix unless confirmed> |\n| Number of Positive Cases | <count of `@Positive` cases> |\n| Number of Negative Cases | <count of `@Negative` cases> |\n| Number of Edge Cases | <count of `@Edge` cases> |\n| Total Number of Testcases | <sum of the three counts> |\n| Open Questions / Gaps | <questions, or None identified from supplied context> |\n\nFinish with:\n\n`DRAFT — Human review required. Please review these cases and confirm or request changes before execution or automation.`\n\n## TASK\n\nUsing the source in Context, create test cases in the requested format. Follow the workflow, guardrails, tags, and output structure exactly. If essential information is missing or ambiguous, ask focused clarification questions instead of inventing details. Return only the test cases, summary, and review request.\n"
+        }
+      },
+      "id": "cfa3fe22-d561-42d8-9983-b849b4ed746a",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -96,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "ece980a6-7039-41a0-9121-85eea5184f25",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        160
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "3d3f88b9-1881-4583-8aa6-c2f240a022bc",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Key', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "id": "dd472d07-09d2-41fa-83a7-db2f5c149452",
+      "name": "Get an issue in Jira Software",
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        144,
+        128
+      ],
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "FqezX77OInEDq3fu",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "issueComment",
+        "issueKey": "={{ ($('When chat message received').item.json.chatInput.match(/[A-Za-z][A-Za-z0-9]+-\\d+/) || [''])[0].toUpperCase() }}",
+        "comment": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "6d5aade3-a027-4293-9055-fb668815e140",
+      "name": "Add a comment",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        464,
+        0
+      ],
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "FqezX77OInEDq3fu",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Add a comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an issue in Jira Software": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "75268198-dbe7-4b94-b5a5-8bf5a6c1d85c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa79c9bbc5dbdc1f778cd55903f17a14299a990d126f77efb644f2b96b128837"
+  },
+  "nodeGroups": [],
+  "id": "JslIf8ZQv8yaSChb",
+  "tags": []
+}

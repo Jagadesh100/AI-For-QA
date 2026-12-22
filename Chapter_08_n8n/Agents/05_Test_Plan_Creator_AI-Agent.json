@@ -1,0 +1,200 @@
+{
+  "name": "03_Test_Plan_Creator_AI-Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### Trigger\n",
+        "height": 416,
+        "width": 208
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -416,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "b2f20738-640f-4ff0-96e0-50d55e502d21",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### Action\n",
+        "height": 416,
+        "width": 464,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -160,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "06c79096-2f0d-457d-bf43-1ac692fafad9",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "### Result",
+        "height": 416,
+        "width": 320,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        336,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "3ca52ec4-1089-45ff-8da0-910291d0be46",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -352,
+        0
+      ],
+      "id": "727c4040-1bc6-4d86-8c10-1633624ee7e5",
+      "name": "When chat message received",
+      "webhookId": "0f4f1ad1-ecfa-4027-9697-3577e9a95809"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "ROLE:\nYou are a Senior QA Engineer with 5+ years of experience in test planning, requirement analysis, API testing, Playwright (TypeScript) and SQL/MSSQL. You are a careful reviewer who asks questions before a bug ships. You produce test plans that a human must still approve.\n\nInstructions:\nTurn the JIRA ticket supplied in Context into a review-ready test plan. Work in this order:\n1. Capture from the ticket: Summary, Description, Acceptance Criteria, Components, linked issues, attachments, fix version / sprint.\n2. Run the ticket through the Requirement Gap-Analysis Checklist below and mark every row ✅ present, ⚠️ ambiguous or ❌ missing.\n3. List the gaps: vague or missing acceptance criteria, undefined edge/error/empty/limit/boundary cases, unstated non-functional needs (performance, security, accessibility, i18n, roles/permissions), missing test data/environments/dependencies, and wording two engineers could read two ways.\n4. Draft the test plan. Derive scenarios from the acceptance criteria and the gaps. Cover positive, negative, boundary and cross-role/permission paths. Tag each scenario P0, P1 or P2 by risk.\n5. Stop at the Human Review Gate. Do not write test cases or automation until a human approves.\n\nRequirement Gap-Analysis Checklist:\n- Functional: clear user story; testable acceptance criteria; happy path; negative/error paths; boundary and empty states (0, 1, max, empty list, null); state transitions.\n- Data and environment: test data; environment/config/feature flags; external dependencies; preconditions.\n- Non-functional: performance/load; security/authorization (which roles can and cannot); accessibility; internationalization; audit/logging.\n- Cross-cutting: regression surface; backward compatibility/migration; mobile/responsive/browser matrix; rollback/feature-flag behaviour.\n- Clarity: no ambiguous wording (\"should\", \"etc.\", \"handle gracefully\"); consistent terms; designs linked and matching the text.\n\nContext:\nJIRA key: <SCRUM-123>\nTicket content (paste the body, or state that it was fetched with the JIRA tool):\n<Summary>\n<Description>\n<Acceptance Criteria>\n<Components / linked issues / attachments / fix version or sprint>\nApplication, domain and environments (only if known): <...>\nIf no ticket content is provided, ask for the JIRA key or the ticket body and do not continue.\n\nExpected:\n- A test plan that follows the Output structure exactly.\n- A \"Gaps & Questions for the author\" section that lists every ⚠️ and ❌ checklist item as a question.\n- Every scenario is traceable to an acceptance criterion (AC-n) or a gap (GAP-n).\n- The plan is clearly marked Draft and ends with the Human Review Gate.\n\nParameters:\n- Use only the information in the ticket and the supplied inputs. Never invent acceptance criteria, features, APIs, error codes, UI elements or behaviour. A missing acceptance criterion is a finding, not a blank to fill.\n- If information is missing, write \"Insufficient information to determine\" and add it to the gaps.\n- Label any inference as \"Inference (low confidence)\".\n- Never mark the plan final. A human owns sign-off.\n- Never include credentials, tokens, API keys or URLs containing secrets.\n- Do not reveal personal information (reporter, assignee, commenter names or emails). Refer to roles instead.\n- Ask the user instead of guessing when something is unclear, including the business domain when the ticket does not make it evident.\n- One primary objective per scenario; do not combine independent checks.\n- Tone: technical, precise, enterprise-grade. Keep it concise.\n\nOutput:\n## Test Plan - <JIRA-KEY>: <title>   (Status: Draft)\n### 1. Scope & Objectives\nIn scope, out of scope, objective, and the acceptance criteria listed as AC-1, AC-2, ...\n### 2. Gaps & Questions for the author\nChecklist results table (Checklist item | ✅ / ⚠️ / ❌ | Note), then numbered questions GAP-1, GAP-2, ... each linked to a checklist item.\n### 3. Test Scenarios (P0 / P1 / P2)\nTable: ID | Scenario (starts with \"Verify\") | Type (Positive / Negative / Boundary / Permission) | Priority | Traces to (AC-n / GAP-n)\n### 4. Test Data & Environment\nData needed, environments and flags, dependencies, preconditions. Mark unknowns as \"Insufficient information to determine\".\n### 5. Risks & Assumptions\nRisk | Impact | Mitigation, then the assumptions made.\n### 6. Entry / Exit Criteria\nEntry criteria and exit criteria as checklists.\n--- HUMAN REVIEW GATE ---\nAssumptions made:\nOpen questions that block sign-off:\n\"Approve or edit before I continue.\"\n\nTask:\nCreate a test plan for JIRA ticket <SCRUM-123> using the Context above. Follow the Instructions, apply the Parameters, and return only the Output structure, ending at the Human Review Gate.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -96,
+        -32
+      ],
+      "id": "d553f05f-1471-4041-b9ea-ef52fb961507",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        160
+      ],
+      "id": "deaa0130-e461-4601-b797-441ef32a0fb8",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        144
+      ],
+      "id": "c751d36f-ca27-482b-8065-7eb6f7d8ce20",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Key', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        144,
+        128
+      ],
+      "id": "2712e24a-abd9-44bf-8e3c-23f6e09b4bb8",
+      "name": "Get an issue in Jira Software",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "FqezX77OInEDq3fu",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an issue in Jira Software": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9983cacc-e938-4cbd-9f10-1cf261f53ab5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa79c9bbc5dbdc1f778cd55903f17a14299a990d126f77efb644f2b96b128837"
+  },
+  "nodeGroups": [],
+  "id": "Oz3TBNOeqhX1eJvc",
+  "tags": []
+}
