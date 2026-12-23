@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Case Creator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">TC</span><span>QA WORKSPACE <span class="brand-separator">/</span> LANGFLOW</span></div>
+      <span class="header-label"><span class="status-dot"></span> HUMAN REVIEW REQUIRED</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">YOUR QA COPILOT</p>
+      <h1>From Jira story<br>to <span>test cases.</span></h1>
+      <p>Turn a Jira issue into a review-ready draft using your Langflow agent. Bring the context; let the flow do the heavy lifting.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="create-heading">
+        <div class="section-title"><span class="step-number">01</span><div><h2 id="create-heading">Set up your run</h2><p>Connect your flow and select a Jira issue.</p></div></div>
+        <form id="generate-form" novalidate>
+          <label for="issue-key">Jira issue key <span class="required">*</span></label>
+          <input id="issue-key" name="issue-key" type="text" placeholder="e.g. SCRUM-12" autocomplete="off" required pattern="[Ss][Cc][Rr][Uu][Mm]-[0-9]+" aria-describedby="issue-help">
+          <p class="field-help" id="issue-help">This flow currently supports SCRUM-number keys only.</p>
+
+          <details class="settings">
+            <summary><span>Connection settings</span><span class="settings-icon" aria-hidden="true">+</span></summary>
+            <div class="settings-content">
+              <label for="api-base">Langflow URL</label>
+              <input id="api-base" type="url" value="http://localhost:7860" required>
+              <label for="flow-id">Flow ID or endpoint name</label>
+              <input id="flow-id" type="text" value="9867b56f-9cf4-41f8-a5b8-2f2155728dfb" required>
+              <p class="field-help">Use the ID or endpoint name from your imported flow's API access panel.</p>
+              <label for="api-key">Langflow API key <span class="optional">optional</span></label>
+              <input id="api-key" type="password" placeholder="Only if authentication is enabled" autocomplete="off">
+              <p class="field-help">Kept in this page only; never saved by the app.</p>
+            </div>
+          </details>
+
+          <button class="primary-button" id="generate-button" type="submit"><span>Generate test cases</span><span aria-hidden="true">→</span></button>
+          <p class="privacy-note">The flow fetches this issue from its configured Jira site and sends its data to its configured model.</p>
+        </form>
+      </section>
+
+      <section class="panel output-panel" aria-labelledby="output-heading">
+        <div class="output-header">
+          <div class="section-title"><span class="step-number">02</span><div><h2 id="output-heading">Your test cases</h2><p>Generated output, ready for your review.</p></div></div>
+          <span class="draft-badge">DRAFT</span>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true"><span>✓</span></div>
+          <h3>Let's make testing clearer.</h3>
+          <p>Enter a Jira key and generate your first set of test cases. Your draft will appear here.</p>
+        </div>
+        <pre id="result" class="result" hidden></pre>
+        <div class="output-actions">
+          <span>Review generated cases before use.</span>
+          <div><button id="copy-button" class="secondary-button" type="button" disabled>Copy</button><button id="download-button" class="secondary-button" type="button" disabled>Download .md</button></div>
+        </div>
+      </section>
+    </div>
+    <footer><span>BUILT WITH LANGFLOW</span><span>Think critically. Test thoughtfully.</span></footer>
+  </main>
+</body>
+</html>
