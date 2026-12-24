@@ -11,10 +11,15 @@ A learning-and-building workspace for applying AI to QA work: reusable prompts a
 | Generate test cases from a Jira story | [Test_Case_Creator](Chapter_07_AI_Agents/Test_Case_Creator/README.md) |
 | Generate a test plan from a Jira ticket | [Test_Plan_Creator_BLAST](Chapter_07_AI_Agents/Test_Plan_Creator_BLAST/README.md) |
 | Run n8n Jira AI Agent workflows | [Chapter_08_n8n](Chapter_08_n8n/Agents) |
+| Run Langflow QA workflows | [Chapter_09_Langflow](Chapter_09_Langflow/Agents) |
+| Explore local PDF question answering with RAG | [Local RAG Explorer](chapter_10_RAG%20Basics/01_RAG_Explorer/README.md) |
+| Build a RAG test-case Q&A workflow | [Chapter_11_RAG_Implemetation](Chapter_11_RAG_Implemetation) |
 | Reuse the AI skills (test cases, test plans) | [.github/skills](.github/skills) |
 | Reuse prompt templates | [chapter_02_Prompt_Eng](chapter_02_Prompt_Eng) |
 | Run the job-application Kanban board | [chapter_05_JobTracker_AI](chapter_05_JobTracker_AI/README.md) |
-| Apply the anti-hallucination rules to any prompt | [Anti-Hallucination.rules.md.md](Anti-Hallucination.rules.md.md) |
+| Tailor resumes to job descriptions | [resume-tailor](chapter_03_JobKit_AI/resume-tailor/SKILL.md) |
+| Create LinkedIn QA content | [Brand Voice](Brand%20Voice/SKILL.md) |
+| Apply the anti-hallucination rules to any prompt | [Anti-Hallucination.rules.md](Anti-Hallucination.rules.md) |
 | Know what is not committed to Git | [Not tracked](#not-tracked-by-git) |
 
 ## Contents
@@ -53,6 +58,9 @@ AITester/
 │   ├── RICE_POT_test-case-creation.md
 │   └── RICE_POT_test-plan-creation.md
 │
+├── chapter_03_JobKit_AI/              <- resume tailoring skill and job kits
+│   └── resume-tailor/
+│
 ├── chapter_05_JobTracker_AI/          <- React + Vite Kanban job tracker
 │   ├── src/ (App.jsx, components/, db.js, constants.js, index.css, main.jsx)
 │   ├── index.html, vite.config.js
@@ -62,10 +70,15 @@ AITester/
 │   ├── Test_Case_Creator/             <- Jira story key -> test cases (.md/.xlsx)
 │   └── Test_Plan_Creator_BLAST/       <- Jira ID -> test plan (.md)
 │
-└── Chapter_08_n8n/                    <- n8n workflow exports for QA automation
-    └── Agents/                        <- chat-triggered AI agent workflows for Jira
-        ├── 01_Fetch_JIRA_Ticket_AI-Agent.json
-        └── 02_Create_JIRA_Ticket_AI-Agent.json
+├── Chapter_08_n8n/                    <- n8n workflow exports for QA automation
+│   └── Agents/                        <- chat-triggered AI agent workflows for Jira
+│       ├── 01_Fetch_JIRA_Ticket_AI-Agent.json
+│       └── 02_Create_JIRA_Ticket_AI-Agent.json
+│
+├── Chapter_09_Langflow/               <- Langflow workflow exports and static UI
+├── chapter_10_RAG Basics/             <- local PDF-to-chat RAG explorer
+├── Chapter_11_RAG_Implemetation/      <- RAG workflow exports for test-case Q&A
+└── Brand Voice/                       <- LinkedIn QA content skill and examples
 ```
 
 ## Folder details
@@ -88,6 +101,9 @@ A rules prompt that limits an AI to the facts you supply (PRD, API docs, logs, s
 - `RICE_POT_test-case-creation.md` - a complete prompt for skill-aligned test case generation, with Simple / Full output modes, traceability, tags, execution fields, a summary, and a human-review gate.
 - `RICE_POT_test-plan-creation.md` - the template filled in for test plan creation, based on the `test-plan-generator` skill: gap-analysis checklist, output structure and human review gate.
 
+### `chapter_03_JobKit_AI/` - JobKit
+The `resume-tailor` skill creates one honest, ATS-oriented resume for each job description supplied in a CSV. Generated resumes and job-search documents are intentionally ignored because they may contain personal information.
+
 ### `chapter_05_JobTracker_AI/` - Job Tracker
 A local-first Kanban board (React, Vite, Tailwind CSS, `idb`, `@dnd-kit/core`). No backend; data stays in the browser's IndexedDB. Features: drag-and-drop columns, add/edit/delete, search, light/dark mode, sort, JSON export and import. See its [README](chapter_05_JobTracker_AI/README.md).
 
@@ -107,6 +123,30 @@ Exported n8n workflow JSONs in [Agents/](Chapter_08_n8n/Agents) that pair a chat
 | --- | --- | --- |
 | Fetch Jira Ticket AI Agent | Chat-triggered AI agent that fetches a Jira Software issue | [01_Fetch_JIRA_Ticket_AI-Agent.json](Chapter_08_n8n/Agents/01_Fetch_JIRA_Ticket_AI-Agent.json) |
 | Create Jira Ticket AI Agent | Chat-triggered AI agent that creates a Jira Software issue | [02_Create_JIRA_Ticket_AI-Agent.json](Chapter_08_n8n/Agents/02_Create_JIRA_Ticket_AI-Agent.json) |
+
+### `Chapter_09_Langflow/` - Langflow workflows
+The exported flows cover a hello-world agent, Jira retrieval, bug triage, test-plan creation and test-case creation. The [Test Case Generator](Chapter_09_Langflow/Agents/Test%20Case%20Generator/README.md) folder includes a static browser UI for calling the test-case flow.
+
+### `chapter_10_RAG Basics/` - Local RAG Explorer
+The [Local RAG Explorer](chapter_10_RAG%20Basics/01_RAG_Explorer/README.md) ingests one text-based PDF, creates local embeddings with Ollama and LanceDB, retrieves the top three chunks, and answers questions with a local Ollama model. It is an educational local-only tool, not a production security boundary.
+
+### `Chapter_11_RAG_Implemetation/` - RAG workflow exports
+This chapter contains Naive RAG, Advanced RAG, and HyDE test-case question-and-answer workflow exports for Langflow, plus a Naive RAG workflow for n8n. The [Notes](Chapter_11_RAG_Implemetation/Notes/Notes.md) explain the retrieval patterns, reranking, HyDE, trade-offs, and recommended evaluation approach.
+
+| Workflow | Tool | Purpose |
+| --- | --- | --- |
+| [02_Naive_RAG_Test_Case_Q&A_Agent.json](Chapter_11_RAG_Implemetation/Langflow/02_Naive_RAG_Test_Case_Q%26A_Agent.json) | Langflow | Direct vector retrieval followed by grounded test-case answers |
+| [02_Advanced_RAG_Test_Case_Q&A_Agent.json](Chapter_11_RAG_Implemetation/Langflow/02_Advanced_RAG_Test_Case_Q%26A_Agent.json) | Langflow | Advanced retrieval flow with improved relevance processing |
+| [03_Advanced_RAG_with_HyDE_Test_Case_Q&A_Agent.json](Chapter_11_RAG_Implemetation/Langflow/03_Advanced_RAG_with_HyDE_Test_Case_Q%26A_Agent.json) | Langflow | HyDE-assisted retrieval before grounded answer generation |
+| [01_Naive_RAG_Test Case Q&A Agent.json](Chapter_11_RAG_Implemetation/n8n/01_Naive_RAG_Test%20Case%20Q%26A%20Agent.json) | n8n | CSV ingestion, Pinecone search, and an agent-based QA interface |
+
+The workflows are export files only; import them into the corresponding tool
+and configure the required model, vector store, credentials, and data
+connections there. Treat every generated answer as a draft and verify it
+against the source test cases.
+
+### `Brand Voice/` - LinkedIn QA content
+The `linkedin-qa-hook-story` skill creates short LinkedIn drafts and matching infographic assets for QA and test-automation topics. Existing examples are kept under `Brand Voice/Content/`.
 
 ## Running the projects
 
@@ -144,6 +184,24 @@ npm run dev                                      # http://localhost:5173
 2. Configure your OpenAI and Jira Software credentials in n8n.
 3. Activate the workflow and send a prompt via the Chat trigger.
 
+### Langflow workflows (`Chapter_09_Langflow`)
+1. Start Langflow and import the workflow JSON you want to use from [Chapter_09_Langflow/Agents](Chapter_09_Langflow/Agents).
+2. Configure Jira, model and other credentials in Langflow.
+3. For the static test-case UI, serve its folder with `python -m http.server 8765`, open `http://localhost:8765`, and configure the flow endpoint and optional API key in **Connection settings**.
+4. Review every generated result as a draft. Configure CORS when the browser UI and Langflow run on different origins.
+
+### Local RAG Explorer (`chapter_10_RAG Basics/01_RAG_Explorer`)
+
+```powershell
+cd "chapter_10_RAG Basics\01_RAG_Explorer"
+npm install
+ollama pull nomic-embed-text
+ollama pull qwen3.5:4b
+npm start                                      # http://127.0.0.1:3000
+```
+
+Select a text-based PDF, ingest it, then ask questions against the retrieved chunks. Run `npm test` for the local mocked tests. See the project [README](chapter_10_RAG%20Basics/01_RAG_Explorer/README.md) for privacy, limits and troubleshooting details.
+
 ## B.L.A.S.T. project layout
 
 The AI agent projects follow the same structure: **B**lueprint, **L**ink, **A**rchitect, **S**tylize, **T**rigger.
@@ -180,6 +238,7 @@ These are listed in [.gitignore](.gitignore) and will not appear after cloning:
 | `output/`, `.tmp/` | Generated results and raw Jira data |
 | Resume files, job-search documents, `*.docx`, `*.pdf` | Personal documents |
 | Some local-only content folders | Personal material |
+| `.data/` in the local RAG explorer | Local extracted text and embeddings |
 | `__pycache__/`, `.pytest_cache/`, `.venv/`, `node_modules/`, `dist/` | Rebuildable artifacts |
 | `.vscode/`, `.idea/`, OS files | Editor and system files |
 
