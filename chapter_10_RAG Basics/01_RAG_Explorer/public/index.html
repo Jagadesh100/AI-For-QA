@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG Explorer</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">R</span><div><strong>RAG Explorer</strong><small>PDF knowledge lab</small></div></div>
+    <span class="local-badge"><span></span> LOCAL ONLY</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">LEARN BY EXPLORING</p><h1>See how your PDF<br><span>becomes an answer.</span></h1>
+        <p>Upload a document, inspect its chunks, and follow the path from your question to the three most relevant results.</p></div>
+      <div class="privacy"><strong>Your document stays local</strong><p>PDF text, embeddings, retrieval, and generation run on this machine. Nothing is sent to Groq.</p></div>
+    </section>
+    <nav class="pipeline" aria-label="RAG pipeline">
+      <div><b>01</b><span>INGEST</span><small>Extract text</small></div><i>→</i>
+      <div><b>02</b><span>CHUNK</span><small>Split by page</small></div><i>→</i>
+      <div><b>03</b><span>EMBED</span><small>Turn text into vectors</small></div><i>→</i>
+      <div><b>04</b><span>RETRIEVE</span><small>Find top 3</small></div><i>→</i>
+      <div><b>05</b><span>GENERATE</span><small>Answer with context</small></div>
+    </nav>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <div class="layout">
+      <aside>
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">STEP 01</p><h2>Knowledge source</h2></div><span class="icon">↗</span></div>
+          <p class="muted">Select a text-based PDF to ingest. A new upload replaces the current document.</p>
+          <form id="upload-form">
+            <label class="upload" for="pdf"><span class="upload-icon">↑</span><strong>Choose a PDF</strong><small id="file-name">Up to 20 MB · selectable text</small></label>
+            <input id="pdf" type="file" accept=".pdf,application/pdf" required>
+            <button type="submit" class="primary">Ingest document <span>→</span></button>
+          </form>
+          <div id="document-summary" class="summary">No document ingested yet.</div>
+        </section>
+        <section class="card model-card">
+          <div class="card-heading"><div><p class="eyebrow">UNDER THE HOOD</p><h2>Model weights</h2></div><span class="icon">⌘</span></div>
+          <p class="muted">See a small sample of learned parameters from the local embedding model, not the vectors for your document.</p>
+          <button type="button" class="secondary" id="weights-button">Inspect model weights</button>
+          <div id="weights" class="mono muted">Model: nomic-embed-text</div>
+        </section>
+      </aside>
+      <div class="content">
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">STEP 02</p><h2>Ask your document</h2></div><span class="chip">LOCAL CHAT</span></div>
+          <p class="muted">Search the vector database, inspect the scores, then generate an answer from the retrieved chunks.</p>
+          <form id="search-form"><label class="sr-only" for="question">Your question</label>
+            <div class="searchbar"><input id="question" maxlength="2000" placeholder="What would you like to know?" required>
+              <button type="submit" class="primary">Search <span>↗</span></button></div>
+          </form>
+          <div id="results" class="empty"><div class="empty-icon">⌕</div><strong>Your search starts here</strong><p>Ingest a PDF and ask a question to see the top matches.</p></div>
+          <div id="answer" hidden><div class="section-title"><h3>Generated answer</h3><span class="chip">LOCAL LLM</span></div><p id="answer-text"></p><small id="answer-model" class="muted"></small></div>
+        </section>
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">STEP 03</p><h2>Explore the chunks</h2></div><span id="chunk-count" class="chip">0 CHUNKS</span></div>
+          <p class="muted">Each chunk is kept on its source page. Neighbouring chunks overlap so context is not lost at the split.</p>
+          <div id="chunks" class="chunk-list"><div class="empty compact">Your document chunks will appear here.</div></div>
+        </section>
+      </div>
+    </div>
+    <footer>Built for learning · Local Ollama + LanceDB · Similarity scores are not probabilities</footer>
+  </main>
+</body>
+</html>

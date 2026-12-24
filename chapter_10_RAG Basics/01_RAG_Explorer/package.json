@@ -1,0 +1,16 @@
+{
+  "name": "local-rag-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@lancedb/lancedb": "^0.22.0",
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "pdf-parse": "1.1.1"
+  }
+}
